@@ -1,0 +1,9 @@
+numpy
+scipy
+pandas
+scikit-learn
+PyWavelets==1.8.0
+opencv-python-headless
+Pillow
+matplotlib
+scikit-image

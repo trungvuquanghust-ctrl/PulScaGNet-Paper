@@ -1,0 +1,20 @@
+[experiment]
+name = "Fixed SS9"
+seeds = [1001, 1002, 1003]
+
+[backbone]
+waveform = "tcn"
+scalogram = "resnet18"
+
+[training]
+optimizer = "Adam"
+learning_rate = 0.00025
+weight_decay = 0.00010706265898844586
+dropout = 0.35
+batch_size = 32
+learning_rate_multiplier_2d = 1.5
+
+[fusion]
+method = "G27"
+logistic_c = 0.25
+fit_scope = "train_oof_only"

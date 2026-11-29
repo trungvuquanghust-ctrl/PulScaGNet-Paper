@@ -1,0 +1,4 @@
+# Keep byte-verified runner inputs stable across platforms.
+*.py text eol=lf
+*.toml text eol=lf
+*.csv text eol=lf
