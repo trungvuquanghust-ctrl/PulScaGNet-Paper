@@ -1,4 +1,4 @@
-"""Verify the documented Fixed SS9 settings against the experiment code."""
+"""Verify the documented DilatedTCN-ResNet18 settings against the experiment code."""
 import ast
 import hashlib
 from pathlib import Path
@@ -6,7 +6,7 @@ import tomllib
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNTIME = ROOT / "pulscagnet"
-BACKEND = RUNTIME / "core" / "fixed_ss9"
+BACKEND = RUNTIME / "core" / "paired_backbones"
 
 
 def assignment(path, name):
@@ -31,7 +31,7 @@ def main():
     model = BACKEND / "training_core.py"
     recipes = assignment(model, "HPARAMS")
     recipe = next(value for key, value in zip(recipes.keys, recipes.values)
-                  if ast.literal_eval(key) == "SS9")
+                  if ast.literal_eval(key) == "DilatedTCN-ResNet18")
     locked = {kw.arg: ast.literal_eval(kw.value) for kw in recipe.keywords}
     keys = {
         "optimizer": "optimizer", "lr": "learning_rate",
@@ -62,7 +62,7 @@ def main():
     outputs = ast.literal_eval(assignment(RUNTIME / "test_runner.py", "MODEL_DIRS"))
     if registry.keys() != outputs.keys() or len(registry) != 7:
         raise ValueError("Train and Test model registries differ")
-    print("Fixed SS9 settings, source pins and seven model registrations verified.")
+    print("DilatedTCN-ResNet18 settings, source pins and seven model registrations verified.")
 
 
 if __name__ == "__main__":

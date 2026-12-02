@@ -7,7 +7,7 @@ import numpy as np
 import torch
 from scipy.special import softmax
 
-sys.path.insert(0, str(Path(__file__).resolve().parent / "core" / "fixed_ss9"))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "core" / "paired_backbones"))
 import training_core as core
 from backbones import CHOICES, install
 from calibration import apply_serialized_gate
@@ -16,12 +16,12 @@ from fusion_features import cwt5_from_rgb, g27_matrix
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("model", choices=["SS9", *CHOICES])
+    parser.add_argument("model", choices=["DilatedTCN-ResNet18", *CHOICES])
     args = parser.parse_args()
 
     torch.manual_seed(1001)
     torch.set_num_threads(2)
-    if args.model != "SS9":
+    if args.model != "DilatedTCN-ResNet18":
         install(core, args.model)
     config = core.CFG(device="cpu")
     rgb = torch.randint(0, 256, (2, 224, 224, 3), dtype=torch.uint8)

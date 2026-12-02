@@ -78,7 +78,7 @@ def install(B2, selected: str, *, source_sha: str):
     net=_NetFactory()
     original_build=B2.build_model
     pe_pool=B2.model_types()['PEPool']
-    # Model-specific hyperparameters; clearly distinct from locked SS6/SS9 arms.
+    # Model-specific hyperparameters; clearly distinct from locked SS6/DilatedTCN-ResNet18 arms.
     for name,batch,lr in (('CNN2D',16,5e-4),('RESNET12',8,3e-4)):
         hp=deepcopy(B2.HPARAMS['SS6'])
         hp.update(lr=lr,batch_size=batch,optimizer='AdamW',weight_decay=3e-4,

@@ -1,4 +1,4 @@
-"""Controlled additional pairs; SS9 hyperparameters; scratch initialization."""
+"""Controlled additional pairs; DilatedTCN-ResNet18 hyperparameters; scratch initialization."""
 from copy import deepcopy
 from pathlib import Path
 import hashlib
@@ -34,7 +34,7 @@ class InceptionRaw(nn.Module):
                 x=F.relu(x+self.shortcuts[i//3](residual));residual=x
         return x.mean(-1)
 
-CHOICES={'LOCK_CNN_MOBILE': ('cnn1d', 'mobilenet_v3_large'), 'LOCK_INC_MOBILE': ('inception_single', 'mobilenet_v3_large'), 'LOCK_INC_RESNET18': ('inception_single', 'resnet18'), 'EXT_TCN_MOBILE': ('tcn', 'mobilenet_v3_large'), 'EXT_TCN_RESNET50': ('tcn', 'resnet50'), 'EXT_CNN_RESNET18': ('cnn1d', 'resnet18')}
+CHOICES={'CNN1D-MobileNetV3-Large': ('cnn1d', 'mobilenet_v3_large'), 'InceptionTime-MobileNetV3-Large': ('inception_single', 'mobilenet_v3_large'), 'InceptionTime-ResNet18': ('inception_single', 'resnet18'), 'DilatedTCN-MobileNetV3-Large': ('tcn', 'mobilenet_v3_large'), 'DilatedTCN-ResNet50': ('tcn', 'resnet50'), 'CNN1D-ResNet18': ('cnn1d', 'resnet18')}
 
 def install(B2,selected):
  import torch
@@ -43,18 +43,18 @@ def install(B2,selected):
  if selected not in CHOICES:raise ValueError(selected)
  if getattr(B2,'_trial_installed',None):raise RuntimeError('Install only once per process')
  original=B2.build_model;pe=B2.model_types()['PEPool']
- hp=deepcopy(B2.HPARAMS['SS9'])
- hp.update(gate_C=0.25,experiment='ADDITIONAL_PAIRS_SS9_RECIPE_V1',encoder_pair=list(CHOICES[selected]),pretrained=False,extension_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest())
+ hp=deepcopy(B2.HPARAMS['DilatedTCN-ResNet18'])
+ hp.update(gate_C=0.25,experiment='Paired_Backbone_Training',encoder_pair=list(CHOICES[selected]),pretrained=False,extension_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest())
  B2.HPARAMS[selected]=hp;B2.BACKBONES[selected]=CHOICES[selected]
  def build(branch,backbone,cfg):
   if backbone!=selected:return original(branch,backbone,cfg)
-  model=original(branch,'SS9',cfg)
+  model=original(branch,'DilatedTCN-ResNet18',cfg)
   if branch=='1d' and CHOICES[selected][0]=='cnn1d':model.core.encoder.raw=original(branch,'SS6',cfg).core.encoder.raw
   if branch=='1d' and CHOICES[selected][0]=='inception_single':model.core.encoder.raw=InceptionRaw()
   if branch in ('2d-guided','2d-independent'):
    if CHOICES[selected][1]=='mobilenet_v3_large':
     b=models.mobilenet_v3_large(weights=None);features=b.features;d=960
-   elif selected=='EXT_TCN_RESNET50':
+   elif selected=='DilatedTCN-ResNet50':
     b=models.resnet50(weights=None);features=nn.Sequential(b.conv1,b.bn1,b.relu,b.maxpool,b.layer1,b.layer2,b.layer3,b.layer4);d=2048
    else:features=None
    if features is not None:

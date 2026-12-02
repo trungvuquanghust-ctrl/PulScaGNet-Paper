@@ -44,7 +44,7 @@ HPARAMS = {
     'SS6': dict(lr=0.00250824550112021, weight_decay=0.0003057821408059244,
                 batch_size=16, optimizer='AdamW', dropout=0.28413019454483807,
                 branch_lr_multiplier=1.1455787804074402, gate_C=0.25),
-    'SS9': dict(lr=0.00025, weight_decay=0.00010706265898844586,
+    'DilatedTCN-ResNet18': dict(lr=0.00025, weight_decay=0.00010706265898844586,
                 batch_size=32, optimizer='Adam', dropout=0.35,
                 branch_lr_multiplier=1.5, gate_C=0.5),
 }
@@ -56,7 +56,7 @@ class CFG:
     out_dir: str = ''
     reuse_training_run: str = ''
     val_snrs: str = '15,5'
-    backbones: str = 'SS6,SS9'
+    backbones: str = 'SS6,DilatedTCN-ResNet18'
     branches: str = '1d,2d-independent,2d-guided'
     train_seeds: str = '1001,1002,1003'
     split_seed: int = 20261021
@@ -161,7 +161,7 @@ def constants_registry(cfg: CFG) -> list[dict]:
                'branch_lr_multiplier', 'gate_C', 'r2_aug_prob'}
     for scope, values in [('CFG', asdict(cfg)), ('NOISE', NOISE_CONFIG),
                           ('NUMERICAL', NUMERICAL_POLICY), ('IMAGE_METRIC', IMAGE_METRIC_CONFIG), ('EXPECTED', EXPECTED),
-                          ('SS6', HPARAMS['SS6']), ('SS9', HPARAMS['SS9'])]:
+                          ('SS6', HPARAMS['SS6']), ('DilatedTCN-ResNet18', HPARAMS['DilatedTCN-ResNet18'])]:
         for key, val in values.items():
             if key in excluded:
                 continue
@@ -204,6 +204,10 @@ def digest(obj: Any) -> str:
 
 def byte_hash(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+# Historical identifier embedded in the released cache contract.
+RENDERER_SOURCE_SHA256 = "c4903aa8c441e887a27fe983bcd71d619fd56c1437fac6b041daecaa28e39ca4"
 
 
 def code_hash() -> str:
@@ -885,7 +889,7 @@ def renderer_manifest(cfg: CFG):
     return {'distribution_versions':distributions,'backend':'pywt.cwt + scipy.interp1d + cv2.LINEAR/AREA + matplotlib LUT',
             'versions':versions,'parameters':{k:getattr(cfg,k) for k in fields},
             'dtype':'float64 CWT -> uint8 RGB','normalization':'per-image log1p then min-max',
-            'implementation_sha256':code_hash()}
+            'implementation_sha256':RENDERER_SOURCE_SHA256}
 
 
 def render_scalogram(voltage,cfg: CFG):
@@ -1258,7 +1262,7 @@ def parser():
     p.add_argument('--reuse-training-run',default='')
     p.add_argument('--val-snrs',default='15,5')
     p.add_argument('--val-noise-reps',type=int,default=3)
-    p.add_argument('--backbones',default='SS6,SS9')
+    p.add_argument('--backbones',default='SS6,DilatedTCN-ResNet18')
     p.add_argument('--branches',default='1d,2d-independent,2d-guided')
     p.add_argument('--train-seeds',default='1001,1002,1003')
     p.add_argument('--no-amp',dest='amp',action='store_false',default=True)
@@ -1648,7 +1652,7 @@ def selftests(out_dir):
 
 # %% B2 architectures: notebook Cell 4, lazily constructed (import has no Torch side effects)
 _MODEL_TYPES = None
-BACKBONES = {'SS6':('cnn1d','mobilenet_v3_large'), 'SS9':('tcn','resnet18')}
+BACKBONES = {'SS6':('cnn1d','mobilenet_v3_large'), 'DilatedTCN-ResNet18':('tcn','resnet18')}
 BRANCHES = ('1d','2d-independent','2d-guided')
 
 

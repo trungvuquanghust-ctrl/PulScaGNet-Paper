@@ -9,10 +9,10 @@ equal weight. The standard deviation is computed across the three seed means.
 
 | Model | 1D | 2D Guided | Uniform | G27 |
 | --- | ---: | ---: | ---: | ---: |
-| [10](model_10) · InceptionTime–EfficientNet-B0 | 93.51 ± 1.85 | 89.13 ± 1.79 | 94.21 ± 1.54 | 95.25 ± 0.85 |
-| [15](model_15) · DilatedTCN–ShuffleNetV2 ×1.0 | 90.62 ± 5.08 | 90.18 ± 2.44 | 91.18 ± 3.04 | 93.23 ± 0.92 |
+| [InceptionTime-EfficientNet-B0](InceptionTime-EfficientNet-B0) · InceptionTime–EfficientNet-B0 | 93.51 ± 1.85 | 89.13 ± 1.79 | 94.21 ± 1.54 | 95.25 ± 0.85 |
+| [DilatedTCN-ShuffleNetV2-x1.0](DilatedTCN-ShuffleNetV2-x1.0) · DilatedTCN–ShuffleNetV2 ×1.0 | 90.62 ± 5.08 | 90.18 ± 2.44 | 91.18 ± 3.04 | 93.23 ± 0.92 |
 
 Values are Frozen Test Mean30 Macro-F1 in percent. `FUSION` denotes G27 in the
 CSV exports. `2D_GUIDED` uses waveform-derived guidance. These supplementary
 exports are from separate Config B runs. Their backbone registrations and
-historical runner bundles are outside this Fixed SS9 code snapshot.
+historical runner bundles are outside this DilatedTCN-ResNet18 code snapshot.

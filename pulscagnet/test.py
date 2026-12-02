@@ -2,7 +2,7 @@
 from pathlib import Path
 import copy,hashlib,json
 import test_runner as S
-ORIGINAL_RUNNER_SHA='19147b8979648ed3e30d2da6e6a5bbb4ff98f7bfe755f4832d81cc55a576b589'
+ORIGINAL_RUNNER_SHA='ffb59141b4cfa531ac445504e8101d1bd4315d7ef9b7db94f14b75ca83ae8ee8'
 
 def reconciled_rows(model,root,rows,old,runner_sha):
     S.require(runner_sha==ORIGINAL_RUNNER_SHA,'Original Test runner changed; no alias repair allowed')

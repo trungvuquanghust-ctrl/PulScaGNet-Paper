@@ -1,4 +1,4 @@
-"""Shared, READ-ONLY SS9-Test-cache inference for SS6, X_C and X_E.
+"""Shared, READ-ONLY DilatedTCN-ResNet18-Test-cache inference for SS6, X_C and X_E.
 
 This program NEVER trains, changes an expert, fits Temperature/G27, regenerates
 Test noise, or chooses seeds. It requires three valid frozen run/checkpoint pairs
@@ -19,7 +19,7 @@ from test_core import (SOURCE_ROOT, VARIANT, BACKENDS, CLASSES, PROTOCOLS, SNR,
                          SEEDS, code_env, sha_file, require, frozen_model, metric,
                          paired_group_ci_mean30, atomic_json)
 
-MODEL_DIRS={'SS9':'02_TCN_ResNet18', 'LOCK_CNN_MOBILE': '01_CNN1D_MobileNetV3_Large', 'LOCK_INC_MOBILE': '03_InceptionTime_MobileNetV3_Large', 'LOCK_INC_RESNET18': '04_InceptionTime_ResNet18', 'EXT_TCN_MOBILE': '05_TCN_MobileNetV3_Large', 'EXT_TCN_RESNET50': '06_TCN_ResNet50', 'EXT_CNN_RESNET18': '07_CNN1D_ResNet18'}
+MODEL_DIRS={'DilatedTCN-ResNet18':'DilatedTCN-ResNet18', 'CNN1D-MobileNetV3-Large': 'CNN1D-MobileNetV3-Large', 'InceptionTime-MobileNetV3-Large': 'InceptionTime-MobileNetV3-Large', 'InceptionTime-ResNet18': 'InceptionTime-ResNet18', 'DilatedTCN-MobileNetV3-Large': 'DilatedTCN-MobileNetV3-Large', 'DilatedTCN-ResNet50': 'DilatedTCN-ResNet50', 'CNN1D-ResNet18': 'CNN1D-ResNet18'}
 
 SS6_ARCHIVE={
     1001:'SS6_seed1001_VAL_R3T_FULLSNR',
@@ -96,7 +96,7 @@ def preflight_model(model,root,full_model_check=True):
         for name,sha in m.get('source_pins',{}).items():
             sha_expect(folder/name,sha)
         # Freeze enforcement: the extension used for training MUST match this Test source.
-        if model in ('LOCK_CNN_MOBILE', 'LOCK_INC_MOBILE', 'LOCK_INC_RESNET18', 'EXT_TCN_MOBILE', 'EXT_TCN_RESNET50', 'EXT_CNN_RESNET18'):
+        if model in ('CNN1D-MobileNetV3-Large', 'InceptionTime-MobileNetV3-Large', 'InceptionTime-ResNet18', 'DilatedTCN-MobileNetV3-Large', 'DilatedTCN-ResNet50', 'CNN1D-ResNet18'):
             extension=json_read(rd/'EXTENSION_INSTALL_PROVENANCE.json')
             require(extension['model']==model and extension['seed']==seed and extension['uses_test'] is False,
                     'Invalid extension provenance')
@@ -301,7 +301,7 @@ def aggregate(model,root,test_dir,view_dir,inv,complete):
             'TEST_MEAN30_3SEED_MEAN_SD.csv','TEST_CLEAN_BY_SEED.csv','TEST_RESCUE_HARM.csv',
             'TEST_PAIRED_MEAN30_CI95_BY_SEED.csv']
     atomic_json(out/'TEST_COMPLETE.json',{'model':model,'seeds':list(SEEDS),
-      'primary_variant':VARIANT,'test_set':'SS9_SHARED_FROZEN_20261120','source_inventory_sha256':SRC_INV_SHA,
+      'primary_variant':VARIANT,'test_set':'Frozen_Test_20261120','source_inventory_sha256':SRC_INV_SHA,
       'test_source_sha256':SRC_DATA_SHA,'noisy_conditions_per_seed':30,'clean_conditions_per_seed':1,
       'n':248,'test_noise_donor_policy':'TEST_ONLY_NOTPD_NO_SELF_GROUP',
       'files':{f:sha_file(out/f) for f in report}})

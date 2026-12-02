@@ -18,13 +18,13 @@ import pandas as pd
 from scipy.special import softmax
 
 PINS = {
-    "training_core.py": "c4903aa8c441e887a27fe983bcd71d619fd56c1437fac6b041daecaa28e39ca4",
+    "training_core.py": "a7712cb93525221216659ead69f2686077d0d5737197d38c1bc8566bfe8036d6",
     "fusion_features.py": "693fd1425c2906f46900442a243e271e669edc6ce71f6a458060373b7e6a1117",
-    "resnet12.py": "e6c54c432ca1c3ede0872e81a8c82b28d01cd8930cadb9676bf6d4f717002987",
+    "resnet12.py": "b592e677a6a1e75f2f3e31453622a71f2e324fbb917535cebe6a904e747b0276",
     "calibration.py": "184e90b5cca8e8cb1789a654ef7ffd691b774199c5ff51625a51edc9a53adc7e",
 }
 HERE = Path(__file__).resolve().parent
-ARCH = {"BASELINE_RESNET12": "RESNET12", "SS6": "SS6", "SS9": "SS9"}
+ARCH = {"BASELINE_RESNET12": "RESNET12", "SS6": "SS6", "DilatedTCN-ResNet18": "DilatedTCN-ResNet18"}
 SEEDS = (1001, 1002, 1003)
 SNR = (0, 5, 10, 15, 20)
 PROTOCOL = ("TIM2026_COMPOSITE_RF", "EMPIRICAL_NOTPD_MIX")
@@ -206,7 +206,7 @@ def runtime_renderer_manifest(cfg):
                        if d.metadata.get("Name", "").lower() in providers)
     native = getattr(getattr(cv2, "_native", None), "__file__", None)
     native_sha = sha(native) if native and Path(native).is_file() else None
-    return {"implementation_sha256": B2.code_hash(), "versions": versions,
+    return {"implementation_sha256": B2.RENDERER_SOURCE_SHA256, "versions": versions,
             "parameters": {k: getattr(cfg, k) for k in fields},
             "opencv_distributions": [list(item) for item in installed], "cv2_native_sha256": native_sha,
             "cv2_build_sha256": B2.byte_hash(cv2.getBuildInformation().encode())}

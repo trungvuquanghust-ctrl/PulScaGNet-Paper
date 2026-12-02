@@ -16,8 +16,8 @@ CLASSES = ('surface', 'internal', 'corona', 'notpd')
 PROTOCOLS = ('TIM2026_COMPOSITE_RF', 'EMPIRICAL_NOTPD_MIX')
 SNR = (0, 5, 10, 15, 20)
 SEEDS = (1001, 1002, 1003)
-SELECTED_MODELS = ('SS6', 'SS9', 'X_C', 'X_E', 'IFCNN', 'CNNLSTM')
-BACKENDS = {'LOCK_CNN_MOBILE':'fixed_ss9','LOCK_INC_MOBILE':'fixed_ss9','LOCK_INC_RESNET18':'fixed_ss9','EXT_TCN_MOBILE':'fixed_ss9','EXT_TCN_RESNET50':'fixed_ss9','EXT_CNN_RESNET18':'fixed_ss9','SS6':'fixed_ss9', 'SS9':'fixed_ss9', 'X_C':'fixed_ss9', 'X_E':'multie',
+SELECTED_MODELS = ('SS6', 'DilatedTCN-ResNet18', 'X_C', 'X_E', 'IFCNN', 'CNNLSTM')
+BACKENDS = {'CNN1D-MobileNetV3-Large':'paired_backbones','InceptionTime-MobileNetV3-Large':'paired_backbones','InceptionTime-ResNet18':'paired_backbones','DilatedTCN-MobileNetV3-Large':'paired_backbones','DilatedTCN-ResNet50':'paired_backbones','CNN1D-ResNet18':'paired_backbones','SS6':'paired_backbones', 'DilatedTCN-ResNet18':'paired_backbones', 'X_C':'paired_backbones', 'X_E':'multie',
             'IFCNN':'twopaper', 'CNNLSTM':'twopaper'}
 VARIANT = 'FULLSNR_0_5_10_15_20'
 SOURCE_ROOT = Path(__file__).resolve().parent / 'core'
@@ -70,7 +70,7 @@ def data_manifest(test_mat,test_png,B,cfg):
 
 def code_env(backend,model_name):
     """Import verbatim code snapshot, patch only the original nonparametric adapters."""
-    require(backend in ('fixed_ss9','multie','twopaper'),'Unknown code backend')
+    require(backend in ('paired_backbones','multie','twopaper'),'Unknown code backend')
     folder=SOURCE_ROOT/backend
     require(folder.is_dir(),'Missing code source folder')
     sys.path.insert(0,str(folder))
@@ -89,9 +89,9 @@ def code_env(backend,model_name):
             return m
         B.build_model=fixed_pool
         backbone='RESNET12'
-    elif model_name in ('SS6','SS9'):
+    elif model_name in ('SS6','DilatedTCN-ResNet18'):
         backbone=model_name
-    elif model_name in ('LOCK_CNN_MOBILE', 'LOCK_INC_MOBILE', 'LOCK_INC_RESNET18', 'EXT_TCN_MOBILE', 'EXT_TCN_RESNET50', 'EXT_CNN_RESNET18'):
+    elif model_name in ('CNN1D-MobileNetV3-Large', 'InceptionTime-MobileNetV3-Large', 'InceptionTime-ResNet18', 'DilatedTCN-MobileNetV3-Large', 'DilatedTCN-ResNet50', 'CNN1D-ResNet18'):
         from backbones import install
         install(B,model_name)
         backbone=model_name
@@ -474,7 +474,7 @@ def aggregate_six_models(outroot):
         df=pd.read_csv(folder/'TEST_MEAN30_3SEED_MEAN_SD.csv')
         df['table_configuration']={
            'SS6':'CNN1D + MobileNetV3 Large',
-           'SS9':'TCN + ResNet18',
+           'DilatedTCN-ResNet18':'TCN + ResNet18',
            'X_C':'InceptionTime 1D + MobileNetV3 Large',
            'X_E':'InceptionTime 1D + ResNet18',
            'IFCNN':'CNN1D deep + CNN2D deep (matched)',
@@ -516,7 +516,7 @@ def run(args):
     plan=outroot/'FROZEN_TEST_PROTOCOL.json'
     if plan.exists():require(json.loads(plan.read_text())==frozen,'Test protocol changed after release')
     else:atomic_json(plan,frozen)
-    backend='fixed_ss9';folder=SOURCE_ROOT/backend;sys.path.insert(0,str(folder))
+    backend='paired_backbones';folder=SOURCE_ROOT/backend;sys.path.insert(0,str(folder))
     import training_core as B
     B.require('scipy.signal')
     cfg=B.CFG(log_gain=160.0,device='cpu',amp=False,snr_def='window')
@@ -553,7 +553,7 @@ def main():
     config=json.loads(Path(args.config).expanduser().resolve().read_text())
     require(config.get('release_test_final') is True,'Not released')
     model=args.model;item=config['model_roots'][model]
-    infer_one(config,model,item.get('backend','fixed_ss9'),item['path'],
+    infer_one(config,model,item.get('backend','paired_backbones'),item['path'],
               Path(config['output_root'])/'TEST_VIEWS_FROZEN',config['output_root'])
 
 if __name__=='__main__':main()

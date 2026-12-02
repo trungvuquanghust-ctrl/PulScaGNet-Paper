@@ -8,7 +8,7 @@ from __future__ import annotations
 import argparse, hashlib, json, os, sys
 from pathlib import Path
 
-MODELS={'SS9':'fixed_ss9', 'LOCK_CNN_MOBILE': 'fixed_ss9', 'LOCK_INC_MOBILE': 'fixed_ss9', 'LOCK_INC_RESNET18': 'fixed_ss9', 'EXT_TCN_MOBILE': 'fixed_ss9', 'EXT_TCN_RESNET50': 'fixed_ss9', 'EXT_CNN_RESNET18': 'fixed_ss9'}
+MODELS={'DilatedTCN-ResNet18':'paired_backbones', 'CNN1D-MobileNetV3-Large': 'paired_backbones', 'InceptionTime-MobileNetV3-Large': 'paired_backbones', 'InceptionTime-ResNet18': 'paired_backbones', 'DilatedTCN-MobileNetV3-Large': 'paired_backbones', 'DilatedTCN-ResNet50': 'paired_backbones', 'CNN1D-ResNet18': 'paired_backbones'}
 
 def sha(p):
     h=hashlib.sha256()
@@ -41,7 +41,7 @@ def main():
     sys.path.insert(0,str(src))
     import train_runner as R
     from backbones import install,CHOICES
-    if a.model != 'SS9':
+    if a.model != 'DilatedTCN-ResNet18':
         R.need(a.model in CHOICES,'Architecture not present in reviewed extension')
         install(R.B2,a.model)
         R.ARCH[a.model]=a.model

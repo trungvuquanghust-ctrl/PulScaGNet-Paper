@@ -2,7 +2,7 @@
 
 PulScaGNet classifies four partial-discharge categories from paired pulse waveforms and continuous wavelet transform scalograms. It combines a temporal branch, waveform-guided spatial pooling, and a calibrated logistic fusion gate.
 
-This repository packages the Fixed SS9 backbone study. **TCN + ResNet18** is the reference pair, and the six alternatives use the same locked training recipe.
+This repository packages the DilatedTCN-ResNet18 backbone study. **TCN + ResNet18** is the reference pair, and the six alternatives use the same locked training recipe.
 
 ## Installation
 
@@ -21,7 +21,7 @@ From the repository root, run a synthetic forward pass through both experts,
 temperature scaling, G27 feature construction, and probability fusion.
 
 ```bash
-python pulscagnet/smoke_test.py SS9
+python pulscagnet/smoke_test.py DilatedTCN-ResNet18
 ```
 
 This test needs CPU PyTorch and torchvision plus the listed dependencies. It uses
@@ -33,17 +33,17 @@ The lab dataset and cached views are access-restricted. The repository contains
 the code and synthetic smoke test. Reproducing the paper runs requires authorized
 access to the original paired dataset and caches. See [data layout](datasets/README.md).
 
-## Fixed SS9 configurations
+## DilatedTCN-ResNet18 configurations
 
 | ID | Waveform branch | Scalogram branch | Output directory |
 |---|---|---|---|
-| `LOCK_CNN_MOBILE` | CNN1D | MobileNetV3 Large | `01_CNN1D_MobileNetV3_Large` |
-| `SS9` | TCN | ResNet18 | `02_TCN_ResNet18` |
-| `LOCK_INC_MOBILE` | InceptionTime (single encoder) | MobileNetV3 Large | `03_InceptionTime_MobileNetV3_Large` |
-| `LOCK_INC_RESNET18` | InceptionTime (single encoder) | ResNet18 | `04_InceptionTime_ResNet18` |
-| `EXT_TCN_MOBILE` | TCN | MobileNetV3 Large | `05_TCN_MobileNetV3_Large` |
-| `EXT_TCN_RESNET50` | TCN | ResNet50 | `06_TCN_ResNet50` |
-| `EXT_CNN_RESNET18` | CNN1D | ResNet18 | `07_CNN1D_ResNet18` |
+| `CNN1D-MobileNetV3-Large` | CNN1D | MobileNetV3 Large | `CNN1D-MobileNetV3-Large` |
+| `DilatedTCN-ResNet18` | TCN | ResNet18 | `DilatedTCN-ResNet18` |
+| `InceptionTime-MobileNetV3-Large` | InceptionTime (single encoder) | MobileNetV3 Large | `InceptionTime-MobileNetV3-Large` |
+| `InceptionTime-ResNet18` | InceptionTime (single encoder) | ResNet18 | `InceptionTime-ResNet18` |
+| `DilatedTCN-MobileNetV3-Large` | TCN | MobileNetV3 Large | `DilatedTCN-MobileNetV3-Large` |
+| `DilatedTCN-ResNet50` | TCN | ResNet50 | `DilatedTCN-ResNet50` |
+| `CNN1D-ResNet18` | CNN1D | ResNet18 | `CNN1D-ResNet18` |
 
 The [locked configuration](configs/training_config.toml) records the optimizer and training settings. The Python runner implements these values and the configuration check detects drift. Each seed fits its own temperatures, scaler and G27 coefficients on grouped Train OOF predictions.
 
@@ -59,10 +59,10 @@ VAL_CACHE=/path/to/validation-cache
 
 for seed in 1001 1002 1003; do
   python pulscagnet/train.py \
-    --model SS9 --seed "$seed" \
+    --model DilatedTCN-ResNet18 --seed "$seed" \
     --mat-root "$MAT_ROOT" --png-root "$PNG_ROOT" \
     --noisy-root "$VAL_CACHE" \
-    --model-folder "$PROJECT_ROOT/02_TCN_ResNet18" --precision FP32 || exit 1
+    --model-folder "$PROJECT_ROOT/DilatedTCN-ResNet18" --precision FP32 || exit 1
 done
 ```
 
@@ -70,10 +70,10 @@ done
 
 ```bash
 python pulscagnet/test.py preflight \
-  --model SS9 --project-root "$PROJECT_ROOT"
+  --model DilatedTCN-ResNet18 --project-root "$PROJECT_ROOT"
 
 python pulscagnet/test.py test \
-  --model SS9 --project-root "$PROJECT_ROOT" \
+  --model DilatedTCN-ResNet18 --project-root "$PROJECT_ROOT" \
   --shared-test-dir /path/to/frozen-test-cache
 ```
 
@@ -91,4 +91,4 @@ Preflight freezes the three completed seeds. The training entry point rejects fu
 
 [Three-seed Frozen Test exports](results/frozen_test/README.md) cover
 InceptionTime–EfficientNet-B0 and DilatedTCN–ShuffleNetV2 ×1.0. The training
-commands above cover the seven Fixed SS9 configurations in the registry.
+commands above cover the seven DilatedTCN-ResNet18 configurations in the registry.

@@ -1,5 +1,5 @@
 [experiment]
-name = "Fixed SS9"
+name = "DilatedTCN-ResNet18"
 seeds = [1001, 1002, 1003]
 
 [backbone]
