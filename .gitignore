@@ -1,3 +1,4 @@
+# Measurements, caches and run artifacts stay outside version control.
 __pycache__/
 *.py[cod]
 .venv/

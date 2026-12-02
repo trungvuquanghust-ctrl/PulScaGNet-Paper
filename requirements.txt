@@ -1,3 +1,4 @@
+# Install a compatible PyTorch and torchvision pair before these dependencies.
 numpy
 scipy
 pandas

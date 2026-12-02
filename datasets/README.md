@@ -20,3 +20,5 @@ The frozen Test runner reads `TEST_INVENTORY.csv` and
 `VIEW_CONTRACT.json`, `TEST_VIEWS_COMPLETE.json`, and the 31 frozen view
 archives and their per-view JSON receipts. Keep the original data and caches
 outside the repository.
+
+Use a fresh model-named output directory with this release of the runners.
